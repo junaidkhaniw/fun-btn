@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Will You Be My Valentine?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating hearts background */
+        .heart-bg {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.1;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 3rem 2rem;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            width: 90%;
+            max-width: 420px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .emoji {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            color: #2d3748;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .play-area {
+            position: relative;
+            height: 140px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 1.5rem;
+        }
+
+        button {
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        #yesBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        #yesBtn:active {
+            transform: translateY(0);
+        }
+
+        #noBtn {
+            background: #e2e8f0;
+            color: #4a5568;
+            position: absolute;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        #noBtn:hover {
+            background: #cbd5e0;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+            animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px) scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-content h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-content p {
+            color: #4a5568;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin: 0.5rem 0;
+        }
+
+        .modal-content p:last-of-type {
+            margin-top: 1rem;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .modal-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 50px;
+            margin-top: 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        /* Celebration */
+        .celebration {
+            text-align: center;
+            animation: zoomIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            color: white;
+        }
+
+        @keyframes zoomIn {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .celebration h1 {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            animation: heartPulse 1.5s ease-in-out infinite;
+            color: white;
+        }
+
+        @keyframes heartPulse {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.15); }
+            50% { transform: scale(1); }
+        }
+
+        .celebration p {
+            font-size: 1.8rem;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating hearts background -->
+    <div class="heart-bg" style="top: 10%; left: 10%;">💕</div>
+    <div class="heart-bg" style="top: 80%; left: 85%; animation-delay: 3s;">💖</div>
+    <div class="heart-bg" style="top: 20%; left: 80%; animation-delay: 1s;">❤️</div>
+    <div class="heart-bg" style="top: 70%; left: 15%; animation-delay: 2s;">💝</div>
+
+    <div class="card">
+        <div class="emoji">💝</div>
+        <h1>Will you be my Valentine?</h1>
+        <p class="subtitle">There's only one right answer... 😉</p>
+        
+        <div class="play-area" id="playArea">
+            <button id="yesBtn">Yes! ❤️</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div id="funnyModal" class="modal">
+        <div class="modal-content">
+            <h2>🚨</h2>
+            <p><strong>Nice try, clever one!</strong></p>
+            <p>Did you really think keyboard shortcuts would work?</p>
+            <p>The heart wants what it wants! 💕</p>
+            <button class="modal-btn" onclick="celebrate()">Fine, YES! 😊</button>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const playArea = document.getElementById('playArea');
+        const modal = document.getElementById('funnyModal');
+
+        const ESCAPE_RADIUS = 120;
+
+        let currentX = 110;
+        let currentY = 0;
+        noBtn.style.transform = `translate(${currentX}px, ${currentY}px)`;
+
+        let isEscaping = false;
+
+        function getDistance(x1, y1, x2, y2) {
+            return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+        }
+
+        function getRandomPosition(avoidX, avoidY) {
+            const rect = playArea.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+            
+            const maxX = (rect.width / 2) - (btnRect.width / 2) - 20;
+            const maxY = (rect.height / 2) - (btnRect.height / 2) - 20;
+
+            let newX, newY, attempts = 0;
+            
+            do {
+                newX = (Math.random() * (maxX * 1.8)) - (maxX * 0.9);
+                newY = (Math.random() * (maxY * 1.8)) - (maxY * 0.9);
+                attempts++;
+            } while (getDistance(newX, newY, avoidX, avoidY) < ESCAPE_RADIUS && attempts < 20);
+
+            return { x: newX, y: newY };
+        }
+
+        function checkProximityAndEscape(clientX, clientY) {
+            if (isEscaping) return;
+
+            const btnRect = noBtn.getBoundingClientRect();
+            const btnCenterX = btnRect.left + btnRect.width / 2;
+            const btnCenterY = btnRect.top + btnRect.height / 2;
+            
+            const distance = getDistance(clientX, clientY, btnCenterX, btnCenterY);
+            
+            if (distance < ESCAPE_RADIUS) {
+                isEscaping = true;
+                
+                const rect = playArea.getBoundingClientRect();
+                const relativeX = clientX - rect.left - rect.width / 2;
+                const relativeY = clientY - rect.top - rect.height / 2;
+                
+                const newPos = getRandomPosition(relativeX, relativeY);
+                currentX = newPos.x;
+                currentY = newPos.y;
+                
+                noBtn.style.transform = `translate(${currentX}px, ${currentY}px)`;
+                
+                setTimeout(() => { isEscaping = false; }, 400);
+            }
+        }
+
+        // Desktop: escape on mouse proximity
+        playArea.addEventListener('mousemove', (e) => {
+            checkProximityAndEscape(e.clientX, e.clientY);
+        });
+
+        // Mobile: escape immediately on touch start
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            isEscaping = true;
+            
+            const rect = playArea.getBoundingClientRect();
+            const touchX = e.touches[0].clientX;
+            const touchY = e.touches[0].clientY;
+            const relativeX = touchX - rect.left - rect.width / 2;
+            const relativeY = touchY - rect.top - rect.height / 2;
+            
+            const newPos = getRandomPosition(relativeX, relativeY);
+            currentX = newPos.x;
+            currentY = newPos.y;
+            
+            noBtn.style.transform = `translate(${currentX}px, ${currentY}px)`;
+            
+            setTimeout(() => { isEscaping = false; }, 400);
+        }, { passive: false });
+
+        // Mobile: continue escaping while moving finger
+        playArea.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (e.touches.length > 0) {
+                checkProximityAndEscape(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+
+        // Prevent any click on No button
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                modal.style.display = 'flex';
+            }
+        });
+
+        noBtn.addEventListener('focus', (e) => {
+            e.preventDefault();
+            noBtn.blur();
+            modal.style.display = 'flex';
+        });
+
+        function celebrate() {
+            document.body.innerHTML = `
+                <div class="celebration">
+                    <h1>🎉 YES! 🎉</h1>
+                    <p>I'll pick you up at 8! 💕✨</p>
+                </div>`;
+            document.body.style.background = "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)";
+            modal.style.display = 'none';
+            
+            createConfetti();
+        }
+
+        function createConfetti() {
+            const emojis = ['❤️', '💕', '💖', '💝', '💗', '🌹', '✨'];
+            
+            for (let i = 0; i < 40; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    confetti.style.cssText = `
+                        position: fixed;
+                        font-size: ${20 + Math.random() * 20}px;
+                        left: ${Math.random() * 100}vw;
+                        top: -50px;
+                        opacity: 1;
+                        pointer-events: none;
+                        z-index: 9999;
+                        animation: confettiFall ${3 + Math.random() * 2}s linear forwards;
+                    `;
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 5000);
+                }, i * 50);
+            }
+            
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes confettiFall {
+                    to {
+                        transform: translateY(100vh) rotate(${360 + Math.random() * 360}deg);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        yesBtn.onclick = celebrate;
+    </script>
+</body>
+</html>
